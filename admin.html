@@ -9,7 +9,7 @@
 <div id="chk" style="display:none"><div class="card"><div id="res"></div><div id="reader"></div><div class="center" style="margin:12px"><button id="cam">Nyalakan kamera</button></div>
 <div style="display:flex;gap:8px"><input id="man" placeholder="Atau ketik kode tiket, mis. T1A2B3C4D5E"><button id="mb" class="ghost">Cek</button></div><div id="cnt" class="note" style="margin-top:10px"></div></div></div>
 <div id="rek" style="display:none"></div></div></div>
-<script src="lib/supabase.js"></script><script src="lib/html5-qrcode.min.js"></script><script src="config.js"></script><script src="app.js"></script>
+<script src="supabase.js"></script><script src="html5-qrcode.min.js"></script><script src="config.js"></script><script src="app.js"></script>
 <script>
 let data={s:[],o:[],t:[]},filt='pending',sc=null,last='',lastAt=0;
 if(DEMO)$('#dm').textContent='MODE DEMO: login dengan email apa saja dan kata sandi "demo".';

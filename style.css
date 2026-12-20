@@ -1,6 +1,6 @@
-@font-face{font-family:Bebas;src:url(fonts/bebas-neue-latin-400-normal.woff2)}
-@font-face{font-family:Script;src:url(fonts/great-vibes-latin-400-normal.woff2)}
-@font-face{font-family:Play;src:url(fonts/playfair-display-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Bebas;src:url(bebas-neue-latin-400-normal.woff2)}
+@font-face{font-family:Script;src:url(great-vibes-latin-400-normal.woff2)}
+@font-face{font-family:Play;src:url(playfair-display-latin-700-normal.woff2);font-weight:700}
 :root{--ink:#0C0709;--red:#B01E2A;--red2:#D3303C;--cream:#F1E8DA;--card:#171013;--line:#34262b}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--ink);color:var(--cream);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}

@@ -1,7 +1,7 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tiket Saya · Yang Jadi Korban</title><link rel="stylesheet" href="style.css"></head><body>
 <div class="wrap"><div class="hero"><div class="k">KHARISMANCIR · PRODUKSI KE-81</div><div class="t">Yang Jadi Korban</div></div><div id="v" class="note center">Memuat…</div>
 <p class="center noprint" style="margin-top:20px"><a class="btn ghost" href="index.html">← Kembali ke halaman tiket</a></p></div>
-<script src="lib/qrcode.js"></script><script src="lib/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
+<script src="qrcode.js"></script><script src="supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
 <script>
 const code=new URLSearchParams(location.search).get('c')||'';let timer;
 function wa(o){return 'https://wa.me/'+CFG.WA_ADMIN+'?text='+encodeURIComponent(`Halo panitia, saya sudah bayar tiket Yang Jadi Korban.\nKode: ${o.code}\nNama: ${o.name}\nNominal: ${rp(o.amount)}`)}
