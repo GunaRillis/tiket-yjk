@@ -1,7 +1,8 @@
 const CFG=window.CFG, DEMO=!CFG.SUPABASE_URL;
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
-const sb=DEMO?null:supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+const SBURL=DEMO?"":new URL(CFG.SUPABASE_URL.trim()).origin; // buang "/rest/v1/" kalau ikut tertempel
+const sb=DEMO?null:supabase.createClient(SBURL,CFG.SUPABASE_ANON_KEY.trim());
 function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:5,margin:0,scalable:true})}
 /* ---------------- MODE DEMO (data di browser, hanya untuk uji coba) ---------------- */
 const DK='yjk_demo_v1',HOLD=(CFG.HOLD_MENIT||120)*60000;
