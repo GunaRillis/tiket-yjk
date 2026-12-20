@@ -1,0 +1,35 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tiket · Yang Jadi Korban</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="wrap">
+<div class="hero"><div class="k">KHARISMANCIR · PRODUKSI KE-81</div><div class="t">Yang Jadi Korban</div><div class="s">PAGELARAN TEATER · TEATER LAMAC SMAN 1 CIRUAS</div></div>
+<div id="demo" class="card" style="display:none;border-color:#f0d36b"><b>MODE DEMO</b><div class="note">Data hanya tersimpan di browser ini. Isi <code>config.js</code> untuk memakai database asli.</div></div>
+<div class="card"><h2>1 · PILIH SESI</h2><div id="list" class="note">Memuat sesi…</div></div>
+<div class="card"><h2>2 · DATA PEMBELI</h2>
+<label>Nama lengkap</label><input id="nama" autocomplete="name" placeholder="Nama sesuai KTP/ID">
+<label>Nomor WhatsApp</label><input id="wa" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx">
+<label>Jumlah tiket</label><select id="qty"></select>
+<div class="center" style="margin-top:14px"><div class="note">Total (belum termasuk kode unik)</div><div class="amt" id="tot">Rp 0</div></div>
+<div class="err" id="err"></div>
+<button class="full" id="go" disabled>Lanjut ke pembayaran QRIS</button>
+<p class="note center" style="margin-top:10px">Kursi ditahan 2 jam setelah memesan. Tiket (QR) terbit setelah pembayaran dikonfirmasi panitia.</p></div>
+<div class="card"><h2>SUDAH PESAN?</h2><div style="display:flex;gap:8px"><input id="cek" placeholder="Kode pesanan, mis. YJK-AB12CD34"><button class="ghost" id="cekbtn" style="white-space:nowrap">Lihat tiket</button></div><div id="mine" class="note" style="margin-top:8px"></div></div>
+<p class="note center">GSG SMA Negeri 1 Ciruas · 8–10 Januari 2027 · Info: <a style="color:var(--red2)" href="https://wa.me/6281280269925">WhatsApp panitia</a></p>
+</div>
+<script src="lib/qrcode.js"></script><script src="lib/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
+<script>
+let sess=[],pick=null;const SYM=n=>n<=0?'PENUH':'Sisa '+n;
+if(DEMO)$('#demo').style.display='block';
+$('#qty').innerHTML=[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('');
+async function load(){try{sess=await API.sessions()}catch(e){$('#list').textContent='Gagal memuat: '+e.message;return}
+ $('#list').innerHTML=sess.map(s=>{const left=s.capacity-s.taken,ok=s.bookable&&left>0,st=left<=0?['PENUH','r']:!s.is_open?['BELUM DIBUKA','']:!s.bookable?['MENUNGGU SESI LAIN PENUH','y']:[SYM(left),left<40?'y':'g'];
+  return `<div class="ses ${ok?'':'off'} ${pick===s.id?'sel':''}" data-id="${s.id}" ${ok?'':'aria-disabled=true'}><div style="flex:1"><b>${esc(s.label)}</b><small>${esc(s.day)} · ${esc(s.time)} · ${rp(s.price)}/tiket</small><div class="bar"><i style="width:${Math.min(100,s.taken/s.capacity*100)}%"></i></div></div><span class="pill ${st[1]}">${st[0]}</span></div>`}).join('');
+ document.querySelectorAll('.ses:not(.off)').forEach(e=>e.onclick=()=>{pick=e.dataset.id;load()});
+ const s=sess.find(x=>x.id===pick);if(s&&!(s.bookable&&s.capacity-s.taken>0))pick=null;calc()}
+function calc(){const s=sess.find(x=>x.id===pick);$('#tot').textContent=s?rp(s.price*(+$('#qty').value)):'Rp 0';$('#go').disabled=!s}
+$('#qty').onchange=calc;
+$('#go').onclick=async()=>{const b=$('#go');b.disabled=true;b.textContent='Memproses…';$('#err').style.display='none';
+ try{const r=await API.place(pick,$('#nama').value,$('#wa').value,+$('#qty').value);const m=JSON.parse(localStorage.yjkMine||'[]');m.unshift(r.code);localStorage.yjkMine=JSON.stringify(m.slice(0,10));location.href='ticket.html?c='+encodeURIComponent(r.code)}
+ catch(e){$('#err').textContent=e.message;$('#err').style.display='block';b.disabled=false;b.textContent='Lanjut ke pembayaran QRIS';load()}};
+$('#cekbtn').onclick=()=>{const c=$('#cek').value.trim();if(c)location.href='ticket.html?c='+encodeURIComponent(c)};
+const m=JSON.parse(localStorage.yjkMine||'[]');if(m.length)$('#mine').innerHTML='Pesanan terakhir: '+m.map(c=>`<a style="color:var(--red2)" href="ticket.html?c=${esc(c)}">${esc(c)}</a>`).join(' · ');
+load();setInterval(load,20000);
+</script></body></html>

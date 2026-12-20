@@ -1,0 +1,24 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tiket Saya · Yang Jadi Korban</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="wrap"><div class="hero"><div class="k">KHARISMANCIR · PRODUKSI KE-81</div><div class="t">Yang Jadi Korban</div></div><div id="v" class="note center">Memuat…</div>
+<p class="center noprint" style="margin-top:20px"><a class="btn ghost" href="index.html">← Kembali ke halaman tiket</a></p></div>
+<script src="lib/qrcode.js"></script><script src="lib/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
+<script>
+const code=new URLSearchParams(location.search).get('c')||'';let timer;
+function wa(o){return 'https://wa.me/'+CFG.WA_ADMIN+'?text='+encodeURIComponent(`Halo panitia, saya sudah bayar tiket Yang Jadi Korban.\nKode: ${o.code}\nNama: ${o.name}\nNominal: ${rp(o.amount)}`)}
+function left(o){return Math.max(0,new Date(o.created_at).getTime()+(CFG.HOLD_MENIT||120)*60000-Date.now())}
+async function draw(){let o;try{o=await API.order(code)}catch(e){$('#v').textContent='Gagal memuat: '+e.message;return}
+ if(!o){$('#v').innerHTML='<div class="card center">Kode pesanan tidak ditemukan.</div>';return}
+ const info=`<div class="card"><div class="note">Kode pesanan</div><div class="c bebas" style="font-family:Bebas;font-size:26px;letter-spacing:.14em">${esc(o.code)}</div><b>${esc(o.name)}</b> · ${o.qty} tiket<br><span class="note">${esc(o.session.label)} · ${esc(o.session.day)} · ${esc(o.session.time)}</span></div>`;
+ if(o.status==='pending'){const m=Math.ceil(left(o)/60000);
+  $('#v').innerHTML=info+`<div class="card"><h2>BAYAR VIA QRIS</h2><div class="note center">Bayar <b>TEPAT</b> sesuai nominal ini (termasuk kode unik di belakang)</div><div class="amt">${rp(o.amount)}</div>
+  <img class="qris" src="${CFG.QRIS_IMG}" alt="QRIS"><div class="note center">${esc(CFG.QRIS_NAMA)}<br>Batas bayar: <b>${m} menit lagi</b></div>
+  <a class="btn full" style="display:block" target="_blank" href="${wa(o)}">Saya sudah bayar · kirim konfirmasi WA</a>
+  <p class="note center" style="margin-top:10px">Halaman ini otomatis berubah menjadi tiket setelah panitia mengonfirmasi pembayaran. Simpan kode pesanan di atas.</p></div>`;
+  clearTimeout(timer);timer=setTimeout(draw,6000)}
+ else if(o.status==='paid'){
+  $('#v').innerHTML=info.replace('card','card noprint')+`<div class="center noprint"><button onclick="print()">Cetak / simpan PDF tiket</button><p class="note" style="margin-top:6px">Tunjukkan QR di pintu masuk. Satu QR berlaku untuk satu orang.</p></div>`+
+  o.tickets.map((t,i)=>`<div class="tk"><div class="l"><div class="n">Yang Jadi Korban</div><div class="c">PAGELARAN TEATER · KHARISMANCIR KE-81</div><div class="nm" style="margin-top:8px">${esc(o.name)}</div><div>${esc(o.session.label)}</div><div class="note">${esc(o.session.day)} · ${esc(o.session.time)}<br>${esc(CFG.VENUE)}<br>Tiket ${i+1} dari ${o.qty}</div></div><div class="r">${qrSvg(t.code)}<div style="margin-top:4px">${esc(t.code)}</div></div>${t.used?'<div class="used">SUDAH DIPAKAI</div>':''}</div>`).join('');
+  clearTimeout(timer);timer=setTimeout(draw,30000)}
+ else $('#v').innerHTML=info+`<div class="card center"><h2>${o.status==='expired'?'WAKTU PEMBAYARAN HABIS':'PESANAN DITOLAK'}</h2><p class="note">${o.status==='expired'?'Kursi dilepas kembali.':'Pembayaran tidak ditemukan/ tidak sesuai.'} Silakan pesan lagi atau hubungi panitia.</p><a class="btn" href="index.html">Pesan lagi</a></div>`}
+draw();
+</script></body></html>
