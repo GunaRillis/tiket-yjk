@@ -42,8 +42,8 @@ const live={
  sessions:()=>rpc('get_sessions'),place:(sid,n,w,q)=>rpc('place_order',{p_session:sid,p_name:n,p_wa:w,p_qty:q}),order:c=>rpc('get_order',{p_code:c}),
  async login(e,p){const{error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)throw Error(error.message)},
  async isAdmin(){const{data}=await sb.auth.getSession();return !!data.session},logout:()=>sb.auth.signOut(),
- async orders(){const{data,error}=await sb.from('orders').select('*,sess:sessions(label,day,time)').order('created_at',{ascending:false}).limit(2000);if(error)throw Error(error.message);return data},
- async tickets(){const{data,error}=await sb.from('tickets').select('code,used:used_at,orders(session_id,status)').limit(5000);if(error)throw Error(error.message);return data.map(t=>({code:t.code,used:t.used,session_id:t.orders.session_id,status:t.orders.status}))},
+ async orders(){const{data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(2000);if(error)throw Error(error.message);return data},
+ async tickets(){const{data,error}=await sb.from('tickets').select('code,used_at,order_id').limit(5000);if(error)throw Error(error.message);return data},
  confirm:id=>rpc('confirm_order',{p_id:id}),reject:id=>rpc('reject_order',{p_id:id}),
  async patchSession(id,p){const{error}=await sb.from('sessions').update(p).eq('id',id);if(error)throw Error(error.message)},
  checkin:c=>rpc('checkin',{p_code:c})
