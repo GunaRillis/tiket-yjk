@@ -4,16 +4,16 @@
 <script src="qrcode.js"></script><script src="supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
 <script>
 const code=new URLSearchParams(location.search).get('c')||'';let timer;
-function wa(o){return 'https://wa.me/'+CFG.WA_ADMIN+'?text='+encodeURIComponent(`Halo panitia, saya sudah bayar tiket Yang Jadi Korban.\nKode: ${o.code}\nNama: ${o.name}\nNominal: ${rp(o.amount)}`)}
+function wa(o){return 'https://wa.me/'+CFG.WA_ADMIN+'?text='+encodeURIComponent(`Halo panitia, saya sudah bayar tiket Yang Jadi Korban.\nKode: ${o.code}\nNama: ${o.name}\nNominal: ${rp(o.amount)}\n(bukti pembayaran saya lampirkan)`)}
 function left(o){return Math.max(0,new Date(o.created_at).getTime()+(CFG.HOLD_MENIT||120)*60000-Date.now())}
 async function draw(){let o;try{o=await API.order(code)}catch(e){$('#v').textContent='Gagal memuat: '+e.message;return}
  if(!o){$('#v').innerHTML='<div class="card center">Kode pesanan tidak ditemukan.</div>';return}
  const info=`<div class="card"><div class="note">Kode pesanan</div><div class="c bebas" style="font-family:Bebas;font-size:26px;letter-spacing:.14em">${esc(o.code)}</div><b>${esc(o.name)}</b> · ${o.qty} tiket<br><span class="note">${esc(o.session.label)} · ${esc(o.session.day)} · ${esc(o.session.time)}</span></div>`;
  if(o.status==='pending'){const m=Math.ceil(left(o)/60000);
-  $('#v').innerHTML=info+`<div class="card"><h2>BAYAR VIA QRIS</h2><div class="note center">Bayar <b>TEPAT</b> sesuai nominal ini (termasuk kode unik di belakang)</div><div class="amt">${rp(o.amount)}</div>
+  $('#v').innerHTML=info+`<div class="card"><h2>BAYAR VIA QRIS</h2><div class="note center">Bayar sesuai nominal ini, lalu kirim bukti pembayaran lewat WhatsApp</div><div class="amt">${rp(o.amount)}</div>
   <img class="qris" src="${CFG.QRIS_IMG}" alt="QRIS"><div class="note center">${esc(CFG.QRIS_NAMA)}<br>Batas bayar: <b>${m} menit lagi</b></div>
   <a class="btn full" style="display:block" target="_blank" href="${wa(o)}" onclick="localStorage['yjkClaim_'+code]=1;API.claim(code);setTimeout(draw,400)">Saya sudah bayar · kirim konfirmasi WA</a>${localStorage['yjkClaim_'+code]?'<div class="note center" style="margin-top:8px;color:#f0d36b">✔ Konfirmasi terkirim ke panitia. Mohon tunggu, tiket akan terbit setelah pembayaran dicek.</div>':''}
-  <p class="note center" style="margin-top:10px">Halaman ini otomatis berubah menjadi tiket setelah panitia mengonfirmasi pembayaran. Simpan kode pesanan di atas.</p></div>`;
+  <p class="note center" style="margin-top:10px">Setelah bayar, tekan tombol di atas dan <b>lampirkan screenshot bukti pembayaran</b> di chat WhatsApp. Halaman ini otomatis berubah menjadi tiket setelah panitia mengonfirmasi. Simpan kode pesanan di atas.</p></div>`;
   clearTimeout(timer);timer=setTimeout(draw,6000)}
  else if(o.status==='paid'){
   $('#v').innerHTML=`<div class="card noprint" style="background:#10281a;border-color:#1f7a46;text-align:center"><div style="font-size:34px">✔</div><b style="font-size:18px;color:#6fe3a0">PEMBAYARAN BERHASIL DIKONFIRMASI</b><div class="note">Tiket kamu sudah terbit di bawah. Simpan atau cetak sebelum hari pertunjukan.</div></div>`+info.replace('card','card noprint')+`<div class="center noprint"><button onclick="print()">Cetak / simpan PDF tiket</button><p class="note" style="margin-top:6px">Tunjukkan QR di pintu masuk. Satu QR berlaku untuk satu orang.</p></div>`+
